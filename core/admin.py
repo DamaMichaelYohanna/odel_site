@@ -38,8 +38,9 @@ class AdmissionCandidateAdmin(admin.ModelAdmin):
 
 @admin.register(StaffMember)
 class StaffMemberAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'position', 'category', 'email', 'sort_order', 'is_active')
-    list_filter = ('category', 'is_active')
+    list_display = ('full_name', 'position', 'category', 'is_management', 'email', 'sort_order', 'is_active')
+    list_filter = ('is_management', 'category', 'is_active')
+    list_editable = ('is_management', 'sort_order', 'is_active')
 
 @admin.register(NewsEvent)
 class NewsEventAdmin(admin.ModelAdmin):

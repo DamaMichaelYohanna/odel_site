@@ -3,7 +3,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from core.models import AdmissionBatch, AdmissionCandidate, Program, Course, NewsEvent, FAQ
+from core.models import AdmissionBatch, AdmissionCandidate, Program, Course, NewsEvent, FAQ, StaffMember
 
 class DashboardTests(TestCase):
     def setUp(self):
@@ -71,3 +71,24 @@ class DashboardTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'text/csv')
         self.assertContains(response, "ODEL2500008")
+
+    def test_staff_management_toggle_and_list(self):
+        self.client.login(username='admin_test', password='password123')
+        staff = StaffMember.objects.create(
+            full_name="Test Coordinator",
+            position="Coordinator",
+            category="Academic",
+            is_management=False,
+        )
+        list_res = self.client.get(reverse('dashboard_staff'))
+        self.assertEqual(list_res.status_code, 200)
+        self.assertContains(list_res, "Non-Management")
+
+        toggle_res = self.client.post(
+            reverse('dashboard_staff_toggle_management', kwargs={'pk': staff.pk}),
+            follow=True
+        )
+        self.assertEqual(toggle_res.status_code, 200)
+        staff.refresh_from_db()
+        self.assertTrue(staff.is_management)
+        self.assertContains(toggle_res, "Management")

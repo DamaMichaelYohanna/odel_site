@@ -1,6 +1,6 @@
 from django.test import TestCase, Client
 from django.urls import reverse
-from core.models import SiteSetting, Program, Course, AdmissionBatch, AdmissionCandidate, InquiryMessage, FAQ, NewsEvent
+from core.models import SiteSetting, Program, Course, AdmissionBatch, AdmissionCandidate, InquiryMessage, FAQ, NewsEvent, StaffMember
 
 class PublicPortalTests(TestCase):
     def setUp(self):
@@ -120,3 +120,33 @@ class PublicPortalTests(TestCase):
         
         detail_res = self.client.get(reverse('news_detail', kwargs={'slug': 'nuc-approves-odel'}))
         self.assertEqual(detail_res.status_code, 200)
+
+    def test_staff_directory_management_and_other_sections(self):
+        mgmt = StaffMember.objects.create(
+            full_name="Prof. Management Lead",
+            position="Director",
+            category="Leadership",
+            is_management=True,
+            sort_order=1,
+        )
+        other = StaffMember.objects.create(
+            full_name="Dr. Academic Tutor",
+            position="E-Tutor",
+            category="Academic",
+            is_management=False,
+            sort_order=2,
+        )
+        res = self.client.get(reverse('staff_directory'))
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode()
+        self.assertIn("Management Staff", html)
+        self.assertIn("Other Staff &amp; Facilitators", html)
+        self.assertLess(html.index(mgmt.full_name), html.index(other.full_name))
+
+        mgmt_res = self.client.get(reverse('staff_directory'), {'group': 'management'})
+        self.assertContains(mgmt_res, mgmt.full_name)
+        self.assertNotContains(mgmt_res, other.full_name)
+
+        other_res = self.client.get(reverse('staff_directory'), {'group': 'non_management'})
+        self.assertNotContains(other_res, mgmt.full_name)
+        self.assertContains(other_res, other.full_name)

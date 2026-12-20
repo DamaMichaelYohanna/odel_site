@@ -40,6 +40,21 @@
                 </div>
             </div>
 
+            <!-- Management vs Non-Management Staff Toggle -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                <div class="space-y-0.5">
+                    <span class="block text-xs font-bold text-slate-900">Staff Role Classification (Management Toggle)</span>
+                    <span class="block text-[11px] text-slate-500">
+                        Turn ON for <strong>Management Staff</strong> (shown in the top Management section). Leave OFF for <strong>Other / Non-Management Staff</strong>.
+                    </span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                    {{ form.is_management }}
+                    <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#08783f]/30 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#08783f]"></div>
+                    <span class="ml-2.5 text-xs font-semibold text-slate-700 peer-checked:text-[#08783f]">Management</span>
+                </label>
+            </div>
+
             <div class="space-y-1">
                 <label class="block text-xs font-bold text-slate-700">Qualifications (e.g. B.Sc, M.Sc, Ph.D)</label>
                 {{ form.qualifications }}

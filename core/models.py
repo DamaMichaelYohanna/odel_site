@@ -347,11 +347,16 @@ class StaffMember(models.Model):
     photo_url = models.URLField(blank=True)
     email = models.EmailField(blank=True)
     phone = models.CharField(max_length=50, blank=True)
+    is_management = models.BooleanField(
+        default=False,
+        verbose_name="Management Staff",
+        help_text="Toggle on to designate as Management Staff (displayed in the top section)."
+    )
     sort_order = models.PositiveIntegerField(default=1)
     is_active = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ['sort_order', 'full_name']
+        ordering = ['-is_management', 'sort_order', 'full_name']
         verbose_name = "Staff Member"
         verbose_name_plural = "Staff Members"
 

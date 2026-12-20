@@ -121,7 +121,7 @@ class StaffMemberForm(forms.ModelForm):
     class Meta:
         model = StaffMember
         fields = [
-            'full_name', 'position', 'category', 'department', 
+            'full_name', 'position', 'category', 'is_management', 'department', 
             'qualifications', 'biography', 'photo', 'photo_url', 
             'email', 'phone', 'sort_order', 'is_active'
         ]
@@ -129,6 +129,7 @@ class StaffMemberForm(forms.ModelForm):
             'full_name': forms.TextInput(attrs={'class': TAILWIND_INPUT}),
             'position': forms.TextInput(attrs={'class': TAILWIND_INPUT}),
             'category': forms.Select(attrs={'class': TAILWIND_SELECT}),
+            'is_management': forms.CheckboxInput(attrs={'class': 'sr-only peer'}),
             'department': forms.TextInput(attrs={'class': TAILWIND_INPUT}),
             'qualifications': forms.TextInput(attrs={'class': TAILWIND_INPUT}),
             'biography': forms.Textarea(attrs={'class': TAILWIND_TEXTAREA, 'rows': 4}),

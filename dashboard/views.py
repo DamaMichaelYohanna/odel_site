@@ -607,8 +607,19 @@ def news_delete_dash(request, pk):
 
 @login_required
 def staff_list_dash(request):
-    staff_members = StaffMember.objects.all().order_by('sort_order', 'full_name')
-    return render(request, 'dashboard/staff/list.html', {'staff_members': staff_members})
+    group_filter = request.GET.get('group', 'all')
+    staff_qs = StaffMember.objects.all().order_by('-is_management', 'sort_order', 'full_name')
+    if group_filter == 'management':
+        staff_qs = staff_qs.filter(is_management=True)
+    elif group_filter == 'non_management':
+        staff_qs = staff_qs.filter(is_management=False)
+    return render(request, 'dashboard/staff/list.html', {
+        'staff_members': staff_qs,
+        'group_filter': group_filter,
+        'management_count': StaffMember.objects.filter(is_management=True).count(),
+        'other_count': StaffMember.objects.filter(is_management=False).count(),
+        'total_staff_count': StaffMember.objects.count(),
+    })
 
 
 @login_required
@@ -636,6 +647,17 @@ def staff_edit_dash(request, pk):
     else:
         form = StaffMemberForm(instance=staff)
     return render(request, 'dashboard/staff/form.html', {'form': form, 'title': f'Edit Staff: {staff.full_name}', 'staff': staff})
+
+
+@login_required
+def staff_toggle_management_dash(request, pk):
+    staff = get_object_or_404(StaffMember, pk=pk)
+    if request.method == 'POST':
+        staff.is_management = not staff.is_management
+        staff.save(update_fields=['is_management'])
+        label = "Management Staff" if staff.is_management else "Non-Management Staff"
+        messages.success(request, f"'{staff.full_name}' marked as {label}.")
+    return redirect(request.META.get('HTTP_REFERER') or 'dashboard_staff')
 
 
 @login_required

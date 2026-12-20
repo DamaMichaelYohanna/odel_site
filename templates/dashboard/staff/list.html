@@ -8,10 +8,23 @@
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <h2 class="font-heading font-extrabold text-2xl text-slate-900">Staff Members</h2>
-            <p class="text-xs text-slate-500">Manage leadership, academic facilitators, and technical team profiles.</p>
+            <p class="text-xs text-slate-500">Manage leadership, academic facilitators, and technical team profiles. Toggle between Management and Non-Management staff directly below.</p>
         </div>
         <a href="{% url 'dashboard_staff_create' %}" class="px-4 py-2.5 rounded-xl bg-[#08783f] hover:bg-[#063d24] text-xs font-semibold text-white shadow-sm transition flex items-center gap-1.5">
             <i class="fa-solid fa-user-plus"></i> Add Staff Member
+        </a>
+    </div>
+
+    <!-- Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'dashboard_staff' %}" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {% if group_filter == 'all' %}bg-emerald-50 text-[#08783f] border border-emerald-200 font-bold{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+            All Staff ({{ total_staff_count }})
+        </a>
+        <a href="?group=management" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {% if group_filter == 'management' %}bg-emerald-50 text-[#08783f] border border-emerald-200 font-bold{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+            Management Staff ({{ management_count }})
+        </a>
+        <a href="?group=non_management" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {% if group_filter == 'non_management' %}bg-emerald-50 text-[#08783f] border border-emerald-200 font-bold{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-50{% endif %}">
+            Other Staff / Non-Management ({{ other_count }})
         </a>
     </div>
 
@@ -22,6 +35,7 @@
                     <tr>
                         <th class="py-4 px-6">Staff Member</th>
                         <th class="py-4 px-6">Position</th>
+                        <th class="py-4 px-6">Role Level (Toggle)</th>
                         <th class="py-4 px-6">Category</th>
                         <th class="py-4 px-6">Contact</th>
                         <th class="py-4 px-6 text-right">Actions</th>
@@ -32,7 +46,7 @@
                     <tr class="hover:bg-slate-50/70 transition">
                         <td class="py-4 px-6 flex items-center space-x-3">
                             <div class="w-10 h-10 rounded-full overflow-hidden bg-slate-100 border border-slate-200 flex-shrink-0">
-                                <img src="{{ s.get_photo }}" alt="{{ s.full_name }}" class="w-full h-full object-cover">
+                                <img src="{{ s.get_photo }}" alt="{{ s.full_name }}" class="w-full h-full object-cover object-top">
                             </div>
                             <div>
                                 <span class="font-bold text-slate-900 text-sm block">{{ s.full_name }}</span>
@@ -40,6 +54,16 @@
                             </div>
                         </td>
                         <td class="py-4 px-6 text-[#08783f] font-semibold">{{ s.position }}</td>
+                        <td class="py-4 px-6">
+                            <form method="post" action="{% url 'dashboard_staff_toggle_management' pk=s.pk %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" title="Click to toggle Management / Non-Management status"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold transition cursor-pointer {% if s.is_management %}bg-emerald-50 text-[#08783f] border border-emerald-200 hover:bg-emerald-100{% else %}bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200{% endif %}">
+                                    <i class="fa-solid {% if s.is_management %}fa-user-shield text-[#08783f]{% else %}fa-user text-slate-400{% endif %}"></i>
+                                    <span>{% if s.is_management %}Management{% else %}Non-Management{% endif %}</span>
+                                </button>
+                            </form>
+                        </td>
                         <td class="py-4 px-6">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">{{ s.get_category_display }}</span>
                         </td>
@@ -52,7 +76,7 @@
                         </td>
                     </tr>
                     {% empty %}
-                    <tr><td colspan="5" class="py-12 text-center text-slate-400">No staff members listed.</td></tr>
+                    <tr><td colspan="6" class="py-12 text-center text-slate-400">No staff members listed.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

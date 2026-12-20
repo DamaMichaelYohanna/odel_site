@@ -47,6 +47,7 @@ urlpatterns = [
     path('staff/', views.staff_list_dash, name='dashboard_staff'),
     path('staff/add/', views.staff_create_dash, name='dashboard_staff_create'),
     path('staff/<int:pk>/edit/', views.staff_edit_dash, name='dashboard_staff_edit'),
+    path('staff/<int:pk>/toggle-management/', views.staff_toggle_management_dash, name='dashboard_staff_toggle_management'),
     path('staff/<int:pk>/delete/', views.staff_delete_dash, name='dashboard_staff_delete'),
     
     # Hero Slides

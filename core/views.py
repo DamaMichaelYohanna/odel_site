@@ -52,16 +52,30 @@ def director_message_view(request):
 
 
 def staff_directory_view(request):
-    """Directory of ODeL leadership, academic facilitators, and staff."""
+    """Directory of ODeL leadership, management, academic facilitators, and other staff."""
     category = request.GET.get('category', 'all')
+    group = request.GET.get('group', 'all')
     staff_qs = StaffMember.objects.filter(is_active=True)
     
     if category != 'all':
         staff_qs = staff_qs.filter(category=category)
+
+    if group == 'management':
+        management_staff = staff_qs.filter(is_management=True)
+        other_staff = StaffMember.objects.none()
+    elif group == 'non_management':
+        management_staff = StaffMember.objects.none()
+        other_staff = staff_qs.filter(is_management=False)
+    else:
+        management_staff = staff_qs.filter(is_management=True)
+        other_staff = staff_qs.filter(is_management=False)
         
     context = {
         'staff_members': staff_qs,
+        'management_staff': management_staff,
+        'other_staff': other_staff,
         'selected_category': category,
+        'selected_group': group,
         'categories': StaffMember.CATEGORY_CHOICES,
     }
     return render(request, 'core/staff.html', context)
